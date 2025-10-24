@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dekompozycja Szeregów Czasowych w Python</title>
+    <meta
+      name="description"
+      content="Kompleksowa prezentacja o metodach dekompozycji szeregów czasowych z przykładami w Python"
+    />
+
+    <!-- Reveal.js CSS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reset.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/theme/white.css"
+    />
+
+    <!-- Highlight.js dla kodu -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/monokai.css"
+    />
+
+    <style>
+      .reveal {
+        font-family: "Montserrat", "Segoe UI", Tahoma, Geneva, Verdana,
+          sans-serif;
+      }
+
+      .reveal h1 {
+        color: #2c3e50;
+        font-size: 1.6em;
+        font-weight: 700;
+        margin-bottom: 0.2em;
+      }
+
+      .reveal h2 {
+        color: #34495e;
+        font-size: 1.4em;
+        font-weight: 600;
+        margin-bottom: 0.2em;
+      }
+
+      .reveal p {
+        font-size: 0.7em;
+        line-height: 1.6;
+        margin: 0.4em 0;
+        text-align: left;
+      }
+
+      .reveal ul {
+        text-align: left;
+        line-height: 1.8;
+      }
+
+      .reveal li {
+        margin: 0.2em 0;
+        font-size: 0.6em;
+      }
+
+      .reveal pre {
+        width: 100%;
+        font-size: 0.5em;
+        line-height: 1.3;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        background: #2d2d2d;
+        color: #f8f8f2;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 0.6em 0;
+      }
+
+      .reveal pre code {
+        max-height: 400px;
+        overflow: auto;
+      }
+
+      .reveal code {
+        font-family: "Courier New", Courier, monospace;
+        background: #f5f5f5;
+        padding: 2px 6px;
+        border-radius: 3px;
+        color: #e74c3c;
+      }
+
+      .reveal pre code {
+        background: transparent;
+        color: #f8f8f2;
+        padding: 0;
+      }
+
+      .reveal strong {
+        color: #2980b9;
+        font-weight: 600;
+      }
+
+      .reveal table {
+        margin: 1em auto;
+        border-collapse: collapse;
+        font-size: 0.9em;
+      }
+
+      .reveal table th {
+        background: #3498db;
+        color: white;
+        padding: 12px;
+        font-weight: 600;
+      }
+
+      .reveal table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+      }
+
+      .reveal table tr:nth-child(even) {
+        background: #f9f9f9;
+      }
+
+      .reveal .slide-number {
+        background-color: rgba(52, 152, 219, 0.8);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 3px;
+      }
+
+      /* Niestandardowe style dla slajdów tytułowych */
+      .reveal section.title-slide {
+        text-align: center;
+      }
+
+      .reveal section.title-slide h1 {
+        color: #2c3e50;
+        margin-bottom: 0.3em;
+      }
+
+      .reveal section.title-slide h2 {
+        color: #7f8c8d;
+        font-weight: 400;
+      }
+
+      /* Style dla slajdów z częściami */
+      .reveal section.part-slide {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white !important;
+      }
+
+      .reveal section.part-slide h1,
+      .reveal section.part-slide h2 {
+        color: white !important;
+      }
+
+      /* Przyciski nawigacyjne */
+      .reveal .controls {
+        color: #3498db;
+      }
+
+      /* Progress bar */
+      .reveal .progress {
+        background: rgba(0, 0, 0, 0.1);
+        color: #3498db;
+      }
+
+      /* Style dla formuł matematycznych */
+      .formula {
+        font-family: "Times New Roman", serif;
+        background: #f0f0f0;
+        padding: 10px;
+        border-radius: 5px;
+        display: inline-block;
+        margin: 10px 0;
+      }
+
+      /* Mniejszy kod dla slajdów z dużą ilością treści */
+      .reveal pre.compact {
+        font-size: 0.45em;
+        padding: 10px;
+        margin: 0.4em 0;
+      }
+
+      .reveal pre.compact code {
+        max-height: 350px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="reveal">
+      <div class="slides">
+        <section class="title-slide">
+          <h1>Dekompozycja Szeregów Czasowych</h1>
+          <h2>Time Series Decomposition in Python</h2>
+          <p>Analiza komponentów szeregów czasowych</p>
+        </section>
+
+        <section>
+          <h2>Plan prezentacji</h2>
+          <ul>
+            <li>Wprowadzenie do dekompozycji</li>
+            <li>Komponenty szeregów czasowych</li>
+            <li>Wykrywanie trendu</li>
+            <li>Wykrywanie sezonowości</li>
+            <li>Metody dekompozycji klasycznej</li>
+            <li>Dekompozycja STL</li>
+            <li>Implementacja w Python</li>
+            <li>Przykłady praktyczne i interpretacja</li>
+          </ul>
+        </section>
+
+        <section class="part-slide">
+          <h1>Część 1</h1>
+          <h2>Wprowadzenie do dekompozycji</h2>
+        </section>
+
+        <section>
+          <h2>Czym jest dekompozycja?</h2>
+          <p>
+            Dekompozycja to proces rozdzielenia szeregu czasowego na podstawowe
+            komponenty:
+          </p>
+          <ul>
+            <li>
+              <strong>Trend (T)</strong> - długoterminowa tendencja wzrostowa
+              lub spadkowa
+            </li>
+            <li>
+              <strong>Sezonowość (S)</strong> - regularne wzorce powtarzające
+              się w stałych odstępach
+            </li>
+            <li>
+              <strong>Cykl (C)</strong> - długookresowe wahania nieregularne
+              (często łączone z trendem)
+            </li>
+            <li>
+              <strong>Reszty (R/E)</strong> - nieprzewidywalne wahania losowe
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Po co dekompozycja?</h2>
+          <ul>
+            <li>
+              <strong>Zrozumienie danych</strong> - identyfikacja wzorców i
+              struktur
+            </li>
+            <li>
+              <strong>Lepsze prognozowanie</strong> - modelowanie poszczególnych
+              komponentów
+            </li>
+            <li>
+              <strong>Wykrywanie anomalii</strong> - identyfikacja
+              nieoczekiwanych wartości
+            </li>
+            <li>
+              <strong>Usuwanie sezonowości</strong> - analiza danych
+              odsezonowanych
+            </li>
+            <li>
+              <strong>Porównywanie szeregów</strong> - eliminacja efektów
+              sezonowych
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Modele dekompozycji</h2>
+          <p><strong>Model addytywny:</strong></p>
+          <p class="formula">Y(t) = T(t) + S(t) + R(t)</p>
+          <p>
+            Stosowany gdy amplituda wahań sezonowych jest stała w czasie
+          </p>
+          <p><strong>Model multiplikatywny:</strong></p>
+          <p class="formula">Y(t) = T(t) × S(t) × R(t)</p>
+          <p>
+            Stosowany gdy amplituda wahań sezonowych rośnie lub maleje z
+            poziomem szeregu
+          </p>
+        </section>
+
+        <section>
+          <h2>Addytywny vs Multiplikatywny</h2>
+          <p><strong>Model addytywny - przykłady:</strong></p>
+          <ul>
+            <li>Temperatura powietrza (wahania ±10°C przez cały rok)</li>
+            <li>Liczba godzin słonecznych</li>
+            <li>Stałe wahania niezależne od poziomu</li>
+          </ul>
+          <p><strong>Model multiplikatywny - przykłady:</strong></p>
+          <ul>
+            <li>Sprzedaż (wzrost o 20% w grudniu)</li>
+            <li>Ceny akcji</li>
+            <li>Produkt krajowy brutto</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Transformacja logarytmiczna</h2>
+          <p>
+            Model multiplikatywny można przekształcić w addytywny poprzez
+            logarytmowanie:
+          </p>
+          <p class="formula">log(Y(t)) = log(T(t)) + log(S(t)) + log(R(t))</p>
+          <p>Zalety:</p>
+          <ul>
+            <li>Stabilizacja wariancji</li>
+            <li>Prostsze metody dekompozycji addytywnej</li>
+            <li>Lepsza interpretacja w procentach</li>
+          </ul>
+        </section>
+
+        <section class="part-slide">
+          <h1>Część 2</h1>
+          <h2>Komponenty szeregów czasowych</h2>
+        </section>
+
+        <section>
+          <h2>Trend - definicja</h2>
+          <p>
+            Trend to długoterminowa tendencja zmian wartości szeregu czasowego.
+          </p>
+          <p><strong>Rodzaje trendów:</strong></p>
+          <ul>
+            <li><strong>Liniowy</strong> - stała zmiana w czasie</li>
+            <li>
+              <strong>Wykładniczy</strong> - wzrost/spadek przyspieszający
+            </li>
+            <li><strong>Wielomianowy</strong> - bardziej złożone krzywe</li>
+            <li>
+              <strong>Logistyczny</strong> - wzrost z nasyceniem (krzywa S)
+            </li>
+            <li><strong>Brak trendu</strong> - dane oscylują wokół stałego poziomu</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Sezonowość - definicja</h2>
+          <p>
+            Sezonowość to regularne, powtarzające się wzorce w stałych
+            odstępach czasu.
+          </p>
+          <p><strong>Przykłady okresów sezonowych:</strong></p>
+          <ul>
+            <li><strong>Roczna</strong> - dane miesięczne (okres = 12)</li>
+            <li><strong>Kwartalna</strong> - dane kwartalne (okres = 4)</li>
+            <li><strong>Tygodniowa</strong> - dane dzienne (okres = 7)</li>
+            <li><strong>Dzienna</strong> - dane godzinowe (okres = 24)</li>
+            <li>
+              <strong>Wielokrotna</strong> - kilka okresów jednocześnie
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Cykl vs Sezonowość</h2>
+          <p><strong>Sezonowość:</strong></p>
+          <ul>
+            <li>Stała długość okresu</li>
+            <li>Znana z góry (np. 12 miesięcy)</li>
+            <li>Regularna i przewidywalna</li>
+          </ul>
+          <p><strong>Cykl:</strong></p>
+          <ul>
+            <li>Zmienna długość okresu</li>
+            <li>Często nieznana (2-10 lat)</li>
+            <li>Mniej regularna</li>
+            <li>Związana z cyklami ekonomicznymi</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Składnik losowy (reszty)</h2>
+          <p>
+            Po usunięciu trendu i sezonowości pozostają <strong>reszty</strong>:
+          </p>
+          <ul>
+            <li>Nieprzewidywalne fluktuacje</li>
+            <li>Szum losowy</li>
+            <li>Nieregularne zdarzenia</li>
+            <li>Błędy pomiaru</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Właściwości dobrych reszt</h2>
+          <p>Dobrze wykonana dekompozycja daje reszty z następującymi właściwościami:</p>
+          <ul>
+            <li><strong>Średnia bliska zeru</strong> - brak systematycznego błędu</li>
+            <li><strong>Stała wariancja</strong> (homoskedastyczność)</li>
+            <li><strong>Brak autokorelacji</strong> - niezależność</li>
+            <li><strong>Rozkład normalny</strong> - szum gaussowski</li>
+          </ul>
+          <p style="margin-top: 1em;">Sprawdzanie tych właściwości to kluczowy element diagnostyki!</p>
+        </section>
+
+        <section class="part-slide">
+          <h1>Część 3</h1>
+          <h2>Wykrywanie trendu</h2>
+        </section>
+
+        <section>
+          <h2>Metody wykrywania trendu (1/2)</h2>
+          <p><strong>1. Wizualna inspekcja:</strong></p>
+          <ul>
+            <li>Wykres liniowy szeregu czasowego</li>
+            <li>Najprostsza metoda</li>
+            <li>Skuteczna dla wyraźnych trendów</li>
+          </ul>
+          <p><strong>2. Metody statystyczne:</strong></p>
+          <ul>
+            <li>Test Manna-Kendalla</li>
+            <li>Test regresji liniowej</li>
+            <li>Test Spearman's rho</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Metody wykrywania trendu (2/2)</h2>
+          <p><strong>3. Metody wygładzania:</strong></p>
+          <ul>
+            <li>Średnia krocząca (Moving Average)</li>
+            <li>Wygładzanie wykładnicze (Exponential Smoothing)</li>
+            <li>Filtr Hodrick-Prescott (HP Filter)</li>
+            <li>Filtr Kalmana</li>
+            <li>Regresja lokalna (LOESS/LOWESS)</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Test Manna-Kendalla</h2>
+          <p>
+            Test nieparametryczny wykrywający monotoniczność trendu (rosnący
+            lub malejący).
+          </p>
+          <p><strong>Hipotezy:</strong></p>
+          <ul>
+            <li>H₀: brak trendu monotonicznego</li>
+            <li>H₁: istnieje trend monototoniczny</li>
+          </ul>
+          <p><strong>Zalety:</strong></p>
+          <ul>
+            <li>Nie wymaga rozkładu normalnego</li>
+            <li>Odporny na wartości odstające</li>
+            <li>Wykrywa nieliniowe trendy monotoniczne</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Test Manna-Kendalla - Python</h2>
+          <pre><code class="python">import pymannkendall as mk
+import pandas as pd
+import numpy as np
+
+# Przykładowe dane z trendem
+np.random.seed(42)
+dates = pd.date_range('2020-01', periods=48, freq='M')
+trend = np.arange(48) * 2
+noise = np.random.randn(48) * 5
+data = 100 + trend + noise
+
+series = pd.Series(data, index=dates)
+
+# Test Manna-Kendalla
+result = mk.original_test(series)
+
+print(f'Trend: {result.trend}')  # increasing, decreasing, no trend
+print(f'p-value: {result.p:.4f}')
+print(f'Statystyka Z: {result.z:.4f}')
+print(f'Tau: {result.Tau:.4f}')  # siła trendu
+
+# Interpretacja
+if result.p < 0.05:
+    print(f'Wykryto trend {result.trend} (p < 0.05)')
+else:
+    print('Brak istotnego trendu')</code></pre>
+        </section>
+
+        <section>
+          <h2>Średnia krocząca (Moving Average)</h2>
+          <p>
+            Prosta metoda wygładzania do identyfikacji trendu poprzez
+            uśrednianie wartości w oknie czasowym.
+          </p>
+          <p><strong>Typy:</strong></p>
+          <ul>
+            <li><strong>SMA (Simple)</strong> - proste uśrednienie</li>
+            <li><strong>CMA (Centered)</strong> - wyśrodkowana</li>
+            <li><strong>WMA (Weighted)</strong> - ważona</li>
+            <li><strong>EMA (Exponential)</strong> - wykładnicza</li>
+          </ul>
+          <p><strong>Wybór długości okna:</strong></p>
+          <ul>
+            <li>Krótsze okno - więcej szczegółów, mniej wygładzenia</li>
+            <li>Dłuższe okno - silniejsze wygładzenie, może "zgubić" trend</li>
+            <li>Dla danych sezonowych: długość = okres sezonowy</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Średnia krocząca - Python</h2>
+          <pre><code class="python">import pandas as pd
+import matplotlib.pyplot as plt
+
+# Dane
+series = pd.Series(data, index=dates)
+
+# Różne średnie kroczące
+ma_3 = series.rolling(window=3, center=False).mean()
+ma_6 = series.rolling(window=6, center=False).mean()
+ma_12 = series.rolling(window=12, center=True).mean()
+
+# Wykładnicza średnia krocząca
+ema_12 = series.ewm(span=12, adjust=False).mean()
+
+# Wizualizacja
+plt.figure(figsize=(14, 6))
+plt.plot(series, label='Dane oryginalne', alpha=0.5)
+plt.plot(ma_3, label='MA(3)', linewidth=2)
+plt.plot(ma_6, label='MA(6)', linewidth=2)
+plt.plot(ma_12, label='MA(12)', linewidth=2)
+plt.plot(ema_12, label='EMA(12)', linewidth=2, linestyle='--')
+plt.legend()
+plt.title('Porównanie średnich kroczących')
+plt.grid(True)
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>Regresja liniowa dla trendu</h2>
+          <p>
+            Dopasowanie prostej regresji do danych w celu wykrycia trendu
+            liniowego.
+          </p>
+          <pre><code class="python">from scipy import stats
+import numpy as np
+
+# Przygotowanie danych
+x = np.arange(len(series))
+y = series.values
+
+# Regresja liniowa
+slope, intercept, r_value, p_value, std_err = stats.linregress(x, y)
+
+print(f'Nachylenie (slope): {slope:.4f}')
+print(f'R²: {r_value**2:.4f}')
+print(f'p-value: {p_value:.6f}')
+
+# Interpretacja
+if p_value < 0.05:
+    if slope > 0:
+        print('Wykryto istotny trend rosnący')
+    else:
+        print('Wykryto istotny trend malejący')
+else:
+    print('Brak istotnego trendu liniowego')
+
+# Linia trendu
+trend_line = slope * x + intercept</code></pre>
+        </section>
+
+        <section>
+          <h2>Filtr Hodrick-Prescott (HP)</h2>
+          <p>
+            Zaawansowana metoda dekompozycji trendu i cyklu, popularna w
+            ekonomii.
+          </p>
+          <p><strong>Parametr λ (lambda):</strong></p>
+          <ul>
+            <li>λ = 100 dla danych rocznych</li>
+            <li>λ = 1600 dla danych kwartalnych (domyślnie)</li>
+            <li>λ = 14400 dla danych miesięcznych</li>
+            <li>Wyższe λ = bardziej gładki trend</li>
+          </ul>
+          <pre><code class="python">from statsmodels.tsa.filters.hp_filter import hpfilter
+
+# Filtr HP
+trend, cycle = hpfilter(series, lamb=1600)
+
+plt.figure(figsize=(14, 8))
+plt.subplot(3, 1, 1)
+plt.plot(series, label='Oryginał')
+plt.legend()
+plt.subplot(3, 1, 2)
+plt.plot(trend, label='Trend', color='red')
+plt.legend()
+plt.subplot(3, 1, 3)
+plt.plot(cycle, label='Cykl', color='green')
+plt.legend()
+plt.tight_layout()
+plt.show()</code></pre>
+        </section>
+
+        <section class="part-slide">
+          <h1>Część 4</h1>
+          <h2>Wykrywanie sezonowości</h2>
+        </section>
+
+        <section>
+          <h2>Metody wykrywania sezonowości (1/2)</h2>
+          <p><strong>1. Wizualne metody:</strong></p>
+          <ul>
+            <li>Wykres szeregu czasowego</li>
+            <li>Wykres sezonowy (seasonal plot)</li>
+            <li>Wykres pudełkowy według miesięcy/kwartałów</li>
+            <li>Wykres podseryjny (subseries plot)</li>
+          </ul>
+          <p><strong>2. Metody statystyczne:</strong></p>
+          <ul>
+            <li>Funkcja autokorelacji (ACF)</li>
+            <li>Periodogram</li>
+            <li>Test Kruskal-Wallis</li>
+            <li>Test Friedmana</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Metody wykrywania sezonowości (2/2)</h2>
+          <p><strong>3. Analiza częstotliwości:</strong></p>
+          <ul>
+            <li>Transformata Fouriera (FFT)</li>
+            <li>Analiza spektralna</li>
+            <li>Periodogram Lomba-Scargle'a (dla danych nieregularnych)</li>
+          </ul>
+          <p><strong>Które metody wybrać?</strong></p>
+          <ul>
+            <li><strong>Szybka analiza:</strong> wykresy sezonowe, ACF</li>
+            <li><strong>Precyzyjna identyfikacja okresu:</strong> periodogram, FFT</li>
+            <li><strong>Test statystyczny:</strong> Kruskal-Wallis</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Wykres sezonowy</h2>
+          <p>
+            Pokazuje dane dla każdego okresu sezonowego (np. miesiąca) na
+            oddzielnych liniach lub w grupach.
+          </p>
+          <pre><code class="python">import pandas as pd
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Generowanie danych z sezonowością
+np.random.seed(42)
+dates = pd.date_range('2020-01', periods=48, freq='M')
+trend = np.arange(48) * 2
+seasonality = 20 * np.sin(2 * np.pi * np.arange(48) / 12)
+noise = np.random.randn(48) * 5
+data = 100 + trend + seasonality + noise
+
+series = pd.Series(data, index=dates)
+
+# Wykres sezonowy - linie dla każdego roku
+fig, ax = plt.subplots(figsize=(12, 6))
+for year in series.index.year.unique():
+    yearly_data = series[series.index.year == year]
+    ax.plot(yearly_data.index.month, yearly_data.values,
+            marker='o', label=str(year))
+
+ax.set_xlabel('Miesiąc')
+ax.set_ylabel('Wartość')
+ax.set_title('Wykres sezonowy - porównanie lat')
+ax.legend()
+ax.grid(True)
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>Wykres pudełkowy (Boxplot)</h2>
+          <p>
+            Porównanie rozkładu wartości dla każdego okresu sezonowego.
+          </p>
+          <pre><code class="python">import seaborn as sns
+
+# Przygotowanie danych
+df = pd.DataFrame({
+    'value': series.values,
+    'month': series.index.month,
+    'year': series.index.year
+})
+
+# Wykres pudełkowy według miesięcy
+plt.figure(figsize=(14, 6))
+sns.boxplot(x='month', y='value', data=df)
+plt.xlabel('Miesiąc')
+plt.ylabel('Wartość')
+plt.title('Rozkład wartości według miesięcy')
+plt.grid(True, axis='y')
+plt.show()
+
+# Dla danych dziennych - według dni tygodnia
+# df['day_of_week'] = series.index.dayofweek
+# sns.boxplot(x='day_of_week', y='value', data=df)</code></pre>
+        </section>
+
+        <section>
+          <h2>Funkcja autokorelacji (ACF)</h2>
+          <p>
+            ACF mierzy korelację szeregu z jego własnymi opóźnieniami (lags).
+          </p>
+          <p><strong>Interpretacja dla sezonowości:</strong></p>
+          <ul>
+            <li>Wysokie wartości ACF przy lag = okres sezonowy</li>
+            <li>Np. dla danych miesięcznych: piki przy lag 12, 24, 36...</li>
+            <li>Dla danych dziennych: piki przy lag 7, 14, 21...</li>
+          </ul>
+          <pre><code class="python">from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+
+fig, axes = plt.subplots(2, 1, figsize=(14, 8))
+
+# ACF
+plot_acf(series, lags=40, ax=axes[0])
+axes[0].set_title('Funkcja autokorelacji (ACF)')
+
+# PACF
+plot_pacf(series, lags=40, ax=axes[1])
+axes[1].set_title('Częściowa funkcja autokorelacji (PACF)')
+
+plt.tight_layout()
+plt.show()
+
+# Jeśli widzisz piki co 12 okresów w ACF,
+# to oznacza sezonowość roczną dla danych miesięcznych</code></pre>
+        </section>
+
+        <section>
+          <h2>Periodogram</h2>
+          <p>
+            Periodogram identyfikuje dominujące częstotliwości (okresy) w
+            danych.
+          </p>
+          <pre><code class="python">from scipy import signal
+
+# Obliczenie periodogramu
+frequencies, power = signal.periodogram(series.values)
+
+# Konwersja częstotliwości na okresy
+periods = 1 / frequencies[1:]  # pomijamy częstotliwość 0
+power = power[1:]
+
+# Wizualizacja
+plt.figure(figsize=(14, 6))
+plt.plot(periods, power)
+plt.xlabel('Okres')
+plt.ylabel('Moc spektralna')
+plt.title('Periodogram')
+plt.xlim(0, 50)  # ograniczenie do sensownych okresów
+plt.grid(True)
+plt.show()
+
+# Znajdź dominujący okres
+dominant_period = periods[np.argmax(power)]
+print(f'Dominujący okres: {dominant_period:.1f}')
+# Dla danych miesięcznych z sezonowością roczną: ~12</code></pre>
+        </section>
+
+        <section>
+          <h2>Transformata Fouriera (FFT)</h2>
+          <p>
+            FFT rozkłada szereg czasowy na komponenty o różnych
+            częstotliwościach.
+          </p>
+          <pre><code class="python">from scipy.fft import fft, fftfreq
+import numpy as np
+
+# FFT
+n = len(series)
+yf = fft(series.values)
+xf = fftfreq(n, 1)  # zakładamy jednostkowy odstęp czasowy
+
+# Moc dla każdej częstotliwości
+power = np.abs(yf[:n//2])
+freqs = xf[:n//2]
+
+# Konwersja na okresy
+periods = 1 / freqs[1:]
+power = power[1:]
+
+# Wykres
+plt.figure(figsize=(14, 6))
+plt.plot(periods, power)
+plt.xlabel('Okres')
+plt.ylabel('Amplituda')
+plt.title('Analiza FFT - dominujące okresy')
+plt.xlim(0, 30)
+plt.grid(True)
+plt.show()
+
+# Top 3 okresy
+top_indices = np.argsort(power)[-3:][::-1]
+print('Top 3 dominujące okresy:')
+for i in top_indices:
+    print(f'  Okres: {periods[i]:.1f}, Moc: {power[i]:.0f}')</code></pre>
+        </section>
+
+        <section>
+          <h2>Test statystyczny - Kruskal-Wallis</h2>
+          <p>
+            Test nieparametryczny sprawdzający, czy wartości różnią się między
+            sezonami.
+          </p>
+          <pre><code class="python">from scipy.stats import kruskal
+
+# Przygotowanie danych według miesięcy
+monthly_groups = [series[series.index.month == m].values
+                  for m in range(1, 13)]
+
+# Test Kruskal-Wallis
+statistic, p_value = kruskal(*monthly_groups)
+
+print(f'Statystyka: {statistic:.4f}')
+print(f'p-value: {p_value:.6f}')
+
+if p_value < 0.05:
+    print('Wykryto istotną sezonowość (p < 0.05)')
+else:
+    print('Brak istotnej sezonowości')
+
+# Alternatywa dla danych normalnych: ANOVA
+from scipy.stats import f_oneway
+statistic_f, p_value_f = f_oneway(*monthly_groups)
+print(f'\nTest ANOVA:')
+print(f'F-statistic: {statistic_f:.4f}')
+print(f'p-value: {p_value_f:.6f}')</code></pre>
+        </section>
+
+        <section class="part-slide">
+          <h1>Część 5</h1>
+          <h2>Dekompozycja klasyczna</h2>
+        </section>
+
+        <section>
+          <h2>Dekompozycja klasyczna - przegląd</h2>
+          <p>
+            Klasyczna dekompozycja to najprostsza metoda rozdzielenia szeregu
+            na komponenty.
+          </p>
+          <p><strong>Etapy:</strong></p>
+          <ol>
+            <li>Estymacja trendu (średnia krocząca)</li>
+            <li>Obliczenie de-trended series</li>
+            <li>Estymacja sezonowości (uśrednienie dla każdego okresu)</li>
+            <li>Obliczenie reszt</li>
+          </ol>
+          <p><strong>Ograniczenia:</strong></p>
+          <ul>
+            <li>Trend i sezonowość są stałe w czasie</li>
+            <li>Brak wartości na początku i końcu (przez średnią kroczącą)</li>
+            <li>Wrażliwość na wartości odstające</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Dekompozycja addytywna - algorytm</h2>
+          <p><strong>Model:</strong> Y(t) = T(t) + S(t) + R(t)</p>
+          <p><strong>Kroki:</strong></p>
+          <ol style="font-size: 0.8em;">
+            <li>
+              <strong>Trend:</strong> Oblicz średnią kroczącą
+              <br />T(t) = MA(Y(t), m)
+            </li>
+            <li>
+              <strong>Detrend:</strong> Odejmij trend
+              <br />D(t) = Y(t) - T(t)
+            </li>
+            <li>
+              <strong>Sezonowość:</strong> Uśrednij dla każdego okresu
+              <br />S(k) = średnia(D(t) dla t mod m = k)
+            </li>
+            <li>
+              <strong>Normalizacja:</strong> S(k) = S(k) - średnia(S)
+            </li>
+            <li>
+              <strong>Reszty:</strong> R(t) = Y(t) - T(t) - S(t)
+            </li>
+          </ol>
+        </section>
+
+        <section>
+          <h2>Dekompozycja multiplikatywna - algorytm</h2>
+          <p><strong>Model:</strong> Y(t) = T(t) × S(t) × R(t)</p>
+          <p><strong>Kroki:</strong></p>
+          <ol style="font-size: 0.8em;">
+            <li>
+              <strong>Trend:</strong> T(t) = MA(Y(t), m)
+            </li>
+            <li>
+              <strong>Detrend:</strong> D(t) = Y(t) / T(t)
+            </li>
+            <li>
+              <strong>Sezonowość:</strong> S(k) = średnia(D(t) dla t mod m = k)
+            </li>
+            <li>
+              <strong>Normalizacja:</strong> S(k) = S(k) / średnia(S)
+            </li>
+            <li>
+              <strong>Reszty:</strong> R(t) = Y(t) / (T(t) × S(t))
+            </li>
+          </ol>
+          <p style="font-size: 0.75em;"><em>Uwaga: Sezonowość oscyluje wokół 1, nie 0</em></p>
+        </section>
+
+        <section>
+          <h2>Dekompozycja w Python - statsmodels</h2>
+          <pre><code class="python">from statsmodels.tsa.seasonal import seasonal_decompose
+import matplotlib.pyplot as plt
+
+# Generowanie przykładowych danych
+import numpy as np
+import pandas as pd
+
+np.random.seed(42)
+dates = pd.date_range('2018-01', periods=60, freq='M')
+trend = np.arange(60) * 2
+seasonality = 20 * np.sin(2 * np.pi * np.arange(60) / 12)
+noise = np.random.randn(60) * 5
+data = 100 + trend + seasonality + noise
+
+series = pd.Series(data, index=dates)
+
+# Dekompozycja addytywna
+decomposition = seasonal_decompose(
+    series,
+    model='additive',
+    period=12,  # okres sezonowy
+    extrapolate_trend='freq'  # ekstrapolacja na końcach
+)
+
+# Dostęp do komponentów
+trend = decomposition.trend
+seasonal = decomposition.seasonal
+residual = decomposition.resid
+observed = decomposition.observed</code></pre>
+        </section>
+
+        <section>
+          <h2>Wizualizacja dekompozycji</h2>
+          <pre><code class="python"># Automatyczna wizualizacja
+fig = decomposition.plot()
+fig.set_size_inches(14, 10)
+plt.tight_layout()
+plt.show()
+
+# Własna wizualizacja
+fig, axes = plt.subplots(4, 1, figsize=(14, 10))
+
+axes[0].plot(observed, label='Obserwowane', color='blue')
+axes[0].set_ylabel('Obserwowane')
+axes[0].legend()
+
+axes[1].plot(trend, label='Trend', color='red')
+axes[1].set_ylabel('Trend')
+axes[1].legend()
+
+axes[2].plot(seasonal, label='Sezonowość', color='green')
+axes[2].set_ylabel('Sezonowość')
+axes[2].legend()
+
+axes[3].plot(residual, label='Reszty', color='purple')
+axes[3].set_ylabel('Reszty')
+axes[3].axhline(y=0, color='black', linestyle='--', linewidth=0.8)
+axes[3].legend()
+
+plt.tight_layout()
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>Dekompozycja multiplikatywna</h2>
+          <pre><code class="python"># Dane z rosnącą amplitudą sezonowości
+trend = np.arange(60) * 3 + 100
+seasonality = (1 + 0.2 * np.sin(2 * np.pi * np.arange(60) / 12))
+noise = 1 + np.random.randn(60) * 0.05
+data_mult = trend * seasonality * noise
+
+series_mult = pd.Series(data_mult, index=dates)
+
+# Dekompozycja multiplikatywna
+decomposition_mult = seasonal_decompose(
+    series_mult,
+    model='multiplicative',
+    period=12,
+    extrapolate_trend='freq'
+)
+
+# Wizualizacja
+fig = decomposition_mult.plot()
+fig.set_size_inches(14, 10)
+plt.tight_layout()
+plt.show()
+
+print('Komponenty multiplikatywne:')
+print(f'Sezonowość oscyluje wokół: {decomposition_mult.seasonal.mean():.3f}')
+print(f'Reszty oscylują wokół: {decomposition_mult.resid.mean():.3f}')</code></pre>
+        </section>
+
+        <section>
+          <h2>Wybór modelu: addytywny vs multiplikatywny</h2>
+          <pre><code class="python"># Metoda 1: Wizualna inspekcja
+plt.figure(figsize=(14, 6))
+plt.plot(series, label='Seria oryginalna')
+plt.title('Czy amplituda sezonowości rośnie z trendem?')
+plt.legend()
+plt.show()
+
+# Metoda 2: Porównanie wariancji reszt
+decomp_add = seasonal_decompose(series, model='additive', period=12)
+decomp_mul = seasonal_decompose(series, model='multiplicative', period=12)
+
+var_add = np.var(decomp_add.resid.dropna())
+var_mul = np.var(decomp_mul.resid.dropna())
+
+print(f'Wariancja reszt (addytywny): {var_add:.4f}')
+print(f'Wariancja reszt (multiplikatywny): {var_mul:.4f}')
+
+if var_add < var_mul:
+    print('→ Model addytywny jest lepszy')
+else:
+    print('→ Model multiplikatywny jest lepszy')
+
+# Metoda 3: Test na heteroskedastyczność
+from scipy.stats import levene
+# Podziel szereg na części i sprawdź jednorodność wariancji</code></pre>
+        </section>
+
+        <section class="part-slide">
+          <h1>Część 6</h1>
+          <h2>Dekompozycja STL</h2>
+        </section>
+
+        <section>
+          <h2>STL - Seasonal and Trend decomposition using Loess</h2>
+          <p>
+            STL to zaawansowana metoda dekompozycji opracowana w 1990 r.
+          </p>
+          <p><strong>Zalety STL:</strong></p>
+          <ul>
+            <li>Może obsługiwać dowolny typ sezonowości</li>
+            <li>Sezonowość może się zmieniać w czasie</li>
+            <li>Trend może być dowolnie elastyczny</li>
+            <li>Odporność na wartości odstające</li>
+            <li>Brak brakujących wartości na końcach</li>
+          </ul>
+          <p><strong>Model:</strong></p>
+          <p>Y(t) = T(t) + S(t) + R(t) (tylko addytywny!)</p>
+        </section>
+
+        <section>
+          <h2>Parametry STL (1/2)</h2>
+          <p><strong>seasonal (s_window):</strong></p>
+          <ul>
+            <li>Długość okna dla sezonowości</li>
+            <li>Nieparzysta liczba ≥ 7</li>
+            <li>Niższe = bardziej zmienna sezonowość</li>
+            <li>'periodic' = stała sezonowość</li>
+          </ul>
+          <p style="margin-top: 1em;"><strong>Przykłady:</strong></p>
+          <ul>
+            <li>seasonal=7: bardzo elastyczna sezonowość</li>
+            <li>seasonal=13: umiarkowanie elastyczna</li>
+            <li>seasonal='periodic': stała (jak klasyczna)</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Parametry STL (2/2)</h2>
+          <p><strong>trend (t_window):</strong></p>
+          <ul>
+            <li>Długość okna dla trendu</li>
+            <li>Większe = gładszy trend</li>
+            <li>Domyślnie: auto-obliczane</li>
+          </ul>
+          <p><strong>robust:</strong></p>
+          <ul>
+            <li>True = odporność na wartości odstające</li>
+            <li>Używa wag iteracyjnych do zmniejszenia wpływu outlierów</li>
+          </ul>
+          <p><strong>Zalecenia:</strong></p>
+          <ul>
+            <li>Zawsze używaj robust=True dla danych rzeczywistych</li>
+            <li>Eksperymentuj z seasonal dla optymalnych wyników</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>STL w Python</h2>
+          <pre><code class="python">from statsmodels.tsa.seasonal import STL
+import pandas as pd
+import numpy as np
+
+# Dane z outlierem
+np.random.seed(42)
+dates = pd.date_range('2018-01', periods=60, freq='M')
+trend = np.arange(60) * 2 + 100
+seasonality = 20 * np.sin(2 * np.pi * np.arange(60) / 12)
+noise = np.random.randn(60) * 3
+data = trend + seasonality + noise
+
+# Dodaj wartość odstającą
+data[30] = data[30] + 50
+
+series = pd.Series(data, index=dates)
+
+# STL dekompozycja
+stl = STL(
+    series,
+    seasonal=13,  # musi być nieparzyste
+    trend=21,     # opcjonalnie
+    robust=True   # odporność na outliery
+)
+
+result = stl.fit()
+
+# Dostęp do komponentów
+trend = result.trend
+seasonal = result.seasonal
+residual = result.resid</code></pre>
+        </section>
+
+        <section>
+          <h2>STL - wizualizacja</h2>
+          <pre><code class="python"># Automatyczna wizualizacja
+fig = result.plot()
+fig.set_size_inches(14, 10)
+plt.tight_layout()
+plt.show()
+
+# Porównanie z klasyczną dekompozycją
+from statsmodels.tsa.seasonal import seasonal_decompose
+
+classical = seasonal_decompose(series, model='additive', period=12)
+
+fig, axes = plt.subplots(2, 4, figsize=(16, 8))
+
+# Klasyczna
+axes[0, 0].plot(series); axes[0, 0].set_title('Observed (Classical)')
+axes[0, 1].plot(classical.trend); axes[0, 1].set_title('Trend')
+axes[0, 2].plot(classical.seasonal); axes[0, 2].set_title('Seasonal')
+axes[0, 3].plot(classical.resid); axes[0, 3].set_title('Residual')
+
+# STL
+axes[1, 0].plot(series); axes[1, 0].set_title('Observed (STL)')
+axes[1, 1].plot(result.trend); axes[1, 1].set_title('Trend')
+axes[1, 2].plot(result.seasonal); axes[1, 2].set_title('Seasonal')
+axes[1, 3].plot(result.resid); axes[1, 3].set_title('Residual')
+
+plt.tight_layout()
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>STL - zmiana parametrów seasonal</h2>
+          <pre><code class="python"># Porównanie różnych wartości seasonal
+seasonal_values = [7, 13, 25, 'periodic']
+
+fig, axes = plt.subplots(len(seasonal_values), 1, figsize=(14, 12))
+
+for i, s in enumerate(seasonal_values):
+    stl = STL(series, seasonal=s, robust=True)
+    result = stl.fit()
+
+    axes[i].plot(result.seasonal, label=f'seasonal={s}')
+    axes[i].set_ylabel('Sezonowość')
+    axes[i].legend()
+    axes[i].grid(True)
+
+axes[0].set_title('Wpływ parametru seasonal na składnik sezonowy')
+plt.tight_layout()
+plt.show()
+
+# seasonal=7: bardzo zmienna sezonowość
+# seasonal='periodic': stała sezonowość (jak w klasycznej)
+# seasonal=13-25: kompromis</code></pre>
+        </section>
+
+        <section>
+          <h2>STL dla multiplikatywnego modelu</h2>
+          <p>
+            STL działa tylko dla modelu addytywnego, ale możemy użyć
+            transformacji logarytmicznej:
+          </p>
+          <pre><code class="python"># Dane multiplikatywne
+trend = np.arange(60) * 3 + 100
+seasonality = 1 + 0.2 * np.sin(2 * np.pi * np.arange(60) / 12)
+noise = 1 + np.random.randn(60) * 0.05
+data_mult = trend * seasonality * noise
+
+series_mult = pd.Series(data_mult, index=dates)
+
+# Transformacja logarytmiczna
+series_log = np.log(series_mult)
+
+# STL na danych logarytmicznych
+stl_log = STL(series_log, seasonal=13, robust=True)
+result_log = stl_log.fit()
+
+# Transformacja odwrotna (exp)
+trend_mult = np.exp(result_log.trend)
+seasonal_mult = np.exp(result_log.seasonal)
+residual_mult = np.exp(result_log.resid)
+
+print('Po transformacji odwrotnej:')
+print(f'Trend: {trend_mult.mean():.2f}')
+print(f'Sezonowość (średnia): {seasonal_mult.mean():.3f}')
+print(f'Reszty (średnia): {residual_mult.mean():.3f}')</code></pre>
+        </section>
+
+        <section class="part-slide">
+          <h1>Część 7</h1>
+          <h2>Interpretacja i diagnostyka</h2>
+        </section>
+
+        <section>
+          <h2>Analiza komponentów - trend</h2>
+          <p><strong>Co możemy wyczytać z trendu?</strong></p>
+          <ul>
+            <li>Ogólny kierunek zmian (wzrost/spadek)</li>
+            <li>Tempo zmian (nachylenie)</li>
+            <li>Punkty zwrotne (zmiany kierunku)</li>
+            <li>Długoterminowe wzorce</li>
+          </ul>
+          <pre><code class="python"># Analiza trendu
+trend = result.trend
+
+# Nachylenie (zmiana na jednostkę czasu)
+trend_diff = trend.diff().dropna()
+print(f'Średnia zmiana trendu: {trend_diff.mean():.4f}')
+print(f'Odchylenie std zmian: {trend_diff.std():.4f}')
+
+# Wizualizacja zmian trendu
+fig, axes = plt.subplots(2, 1, figsize=(14, 8))
+axes[0].plot(trend)
+axes[0].set_title('Trend')
+axes[1].plot(trend_diff)
+axes[1].set_title('Zmiany trendu (pierwsza różnica)')
+axes[1].axhline(y=0, color='red', linestyle='--')
+plt.tight_layout()
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>Analiza komponentów - sezonowość</h2>
+          <p><strong>Co możemy wyczytać z sezonowości?</strong></p>
+          <ul>
+            <li>Wzorce powtarzające się w czasie</li>
+            <li>Miesiące/okresy o najwyższych/najniższych wartościach</li>
+            <li>Amplituda wahań sezonowych</li>
+            <li>Czy sezonowość jest stabilna?</li>
+          </ul>
+          <pre><code class="python"># Analiza sezonowości
+seasonal = result.seasonal
+
+# Unikalny wzorzec sezonowy (jeden pełny cykl)
+seasonal_pattern = seasonal[:12]  # dla danych miesięcznych
+
+print('Wzorzec sezonowy (pierwsze 12 miesięcy):')
+print(seasonal_pattern)
+
+# Które miesiące mają największy wpływ?
+seasonal_df = pd.DataFrame({
+    'month': range(1, 13),
+    'effect': seasonal_pattern.values
+})
+seasonal_df = seasonal_df.sort_values('effect', ascending=False)
+
+print('\nMiesiące posortowane według efektu sezonowego:')
+print(seasonal_df)
+
+# Wizualizacja
+plt.figure(figsize=(12, 6))
+plt.bar(range(1, 13), seasonal_pattern.values)
+plt.xlabel('Miesiąc')
+plt.ylabel('Efekt sezonowy')
+plt.title('Wzorzec sezonowy')
+plt.grid(True, axis='y')
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>Analiza reszt</h2>
+          <p><strong>Właściwości dobrych reszt:</strong></p>
+          <ul>
+            <li>Średnia bliska 0</li>
+            <li>Stała wariancja (homoskedastyczność)</li>
+            <li>Brak autokorelacji</li>
+            <li>Rozkład normalny</li>
+          </ul>
+          <pre><code class="python">residual = result.resid
+
+# Podstawowe statystyki
+print(f'Średnia reszt: {residual.mean():.4f}')
+print(f'Odchylenie std: {residual.std():.4f}')
+print(f'Min: {residual.min():.4f}')
+print(f'Max: {residual.max():.4f}')
+
+# Wizualizacja
+fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+
+# 1. Szereg czasowy reszt
+axes[0, 0].plot(residual)
+axes[0, 0].axhline(y=0, color='red', linestyle='--')
+axes[0, 0].set_title('Reszty w czasie')
+axes[0, 0].set_ylabel('Reszty')
+
+# 2. Histogram
+axes[0, 1].hist(residual.dropna(), bins=20, edgecolor='black')
+axes[0, 1].set_title('Histogram reszt')
+axes[0, 1].set_xlabel('Wartość')
+
+# 3. Q-Q plot
+from scipy import stats
+stats.probplot(residual.dropna(), dist="norm", plot=axes[1, 0])
+axes[1, 0].set_title('Q-Q Plot')
+
+# 4. ACF reszt
+from statsmodels.graphics.tsaplots import plot_acf
+plot_acf(residual.dropna(), lags=24, ax=axes[1, 1])
+axes[1, 1].set_title('ACF reszt')
+
+plt.tight_layout()
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>Testy statystyczne dla reszt</h2>
+          <pre><code class="python">from scipy import stats
+from statsmodels.stats.diagnostic import acorr_ljungbox
+
+residual_clean = residual.dropna()
+
+# 1. Test normalności (Shapiro-Wilk)
+stat_sw, p_sw = stats.shapiro(residual_clean)
+print(f'Test Shapiro-Wilk:')
+print(f'  Statystyka: {stat_sw:.4f}')
+print(f'  p-value: {p_sw:.4f}')
+if p_sw > 0.05:
+    print('  → Reszty mają rozkład normalny ✓')
+else:
+    print('  → Reszty NIE mają rozkładu normalnego ✗')
+
+# 2. Test Jarque-Bera (normalność)
+stat_jb, p_jb = stats.jarque_bera(residual_clean)
+print(f'\nTest Jarque-Bera:')
+print(f'  Statystyka: {stat_jb:.4f}')
+print(f'  p-value: {p_jb:.4f}')
+
+# 3. Test Ljung-Box (autokorelacja)
+lb_test = acorr_ljungbox(residual_clean, lags=10, return_df=True)
+print(f'\nTest Ljung-Box (autokorelacja):')
+print(lb_test)
+if (lb_test['lb_pvalue'] > 0.05).all():
+    print('→ Brak autokorelacji ✓')
+else:
+    print('→ Wykryto autokorelację ✗')</code></pre>
+        </section>
+
+        <section>
+          <h2>Siła dekompozycji</h2>
+          <p>
+            Jak dobrze komponenty wyjaśniają zmienność oryginalnych danych?
+          </p>
+          <pre><code class="python"># R² dla trendu i sezonowości
+from sklearn.metrics import r2_score
+
+# Trend + Seasonal vs Observed
+fitted = result.trend + result.seasonal
+r2 = r2_score(series, fitted)
+print(f'R² (trend + seasonal): {r2:.4f}')
+print(f'Wyjaśniona wariancja: {r2*100:.2f}%')
+
+# Siła trendu (Trend vs Observed)
+r2_trend = r2_score(series, result.trend)
+print(f'\nR² (tylko trend): {r2_trend:.4f}')
+
+# Siła sezonowości
+detrended = series - result.trend
+r2_seasonal = r2_score(detrended.dropna(),
+                        result.seasonal.loc[detrended.dropna().index])
+print(f'R² (sezonowość po usunięciu trendu): {r2_seasonal:.4f}')
+
+# Alternatywnie: wariancja reszt / wariancja oryginału
+var_ratio = result.resid.var() / series.var()
+print(f'\nUdział wariancji reszt: {var_ratio*100:.2f}%')
+print(f'Udział wyjaśnionej wariancji: {(1-var_ratio)*100:.2f}%')</code></pre>
+        </section>
+
+        <section>
+          <h2>Wykrywanie wartości odstających</h2>
+          <pre><code class="python"># Metoda 1: Z-score reszt
+z_scores = np.abs(stats.zscore(residual.dropna()))
+threshold = 3
+outliers_z = residual[z_scores > threshold]
+
+print(f'Wartości odstające (|z| > {threshold}):')
+print(outliers_z)
+
+# Metoda 2: IQR (Inter-Quartile Range)
+Q1 = residual.quantile(0.25)
+Q3 = residual.quantile(0.75)
+IQR = Q3 - Q1
+lower_bound = Q1 - 1.5 * IQR
+upper_bound = Q3 + 1.5 * IQR
+
+outliers_iqr = residual[(residual < lower_bound) | (residual > upper_bound)]
+print(f'\nWartości odstające (metoda IQR):')
+print(outliers_iqr)
+
+# Wizualizacja
+plt.figure(figsize=(14, 6))
+plt.plot(residual, label='Reszty', alpha=0.7)
+plt.scatter(outliers_z.index, outliers_z.values,
+           color='red', s=100, label='Outliery (Z-score)', zorder=5)
+plt.axhline(y=0, color='black', linestyle='--')
+plt.axhline(y=upper_bound, color='orange', linestyle='--', label='IQR bounds')
+plt.axhline(y=lower_bound, color='orange', linestyle='--')
+plt.legend()
+plt.title('Wykrywanie wartości odstających w resztach')
+plt.show()</code></pre>
+        </section>
+
+        <section class="part-slide">
+          <h1>Część 8</h1>
+          <h2>Przykłady praktyczne</h2>
+        </section>
+
+        <section>
+          <h2>Przykład 1: Analiza sprzedaży detalicznej</h2>
+          <pre><code class="python">import pandas as pd
+import numpy as np
+from statsmodels.tsa.seasonal import STL
+import matplotlib.pyplot as plt
+
+# Symulacja danych sprzedaży (3 lata, dane miesięczne)
+np.random.seed(123)
+dates = pd.date_range('2021-01', periods=36, freq='M')
+
+# Trend rosnący (wzrost biznesu)
+trend = 10000 + np.arange(36) * 500
+
+# Sezonowość (szczyt w grudniu, dołek w lutym)
+seasonal_pattern = np.array([
+    -1000, -1500, -800, 0, 200, 400,  # sty-cze
+    600, 500, 300, 800, 1200, 3000    # lip-gru
+])
+seasonality = np.tile(seasonal_pattern, 3)
+
+# Losowe wahania
+noise = np.random.randn(36) * 500
+
+# Całkowita sprzedaż
+sales = trend + seasonality + noise
+sales_series = pd.Series(sales, index=dates, name='Sprzedaż')
+
+print('Dane sprzedażowe:')
+print(sales_series.head())</code></pre>
+        </section>
+
+        <section>
+          <h2>Przykład 1: Dekompozycja sprzedaży</h2>
+          <pre><code class="python"># STL dekompozycja
+stl = STL(sales_series, seasonal=13, robust=True)
+result = stl.fit()
+
+# Wizualizacja
+fig = result.plot()
+fig.set_size_inches(14, 10)
+plt.suptitle('Dekompozycja sprzedaży detalicznej', fontsize=16, y=1.00)
+plt.tight_layout()
+plt.show()
+
+# Analiza wzorca sezonowego
+seasonal_pattern = result.seasonal[:12]
+months = ['Sty', 'Lut', 'Mar', 'Kwi', 'Maj', 'Cze',
+          'Lip', 'Sie', 'Wrz', 'Paź', 'Lis', 'Gru']
+
+plt.figure(figsize=(12, 6))
+plt.bar(months, seasonal_pattern.values, color='steelblue')
+plt.xlabel('Miesiąc')
+plt.ylabel('Efekt sezonowy (PLN)')
+plt.title('Wzorzec sezonowy sprzedaży')
+plt.axhline(y=0, color='red', linestyle='--', linewidth=1)
+plt.grid(True, axis='y', alpha=0.3)
+plt.show()
+
+print('Najlepszy miesiąc:', months[np.argmax(seasonal_pattern)])
+print('Najgorszy miesiąc:', months[np.argmin(seasonal_pattern)])</code></pre>
+        </section>
+
+        <section>
+          <h2>Przykład 1: Prognoza odsezonowana</h2>
+          <pre><code class="python"># Usunięcie sezonowości (seasonal adjustment)
+sales_deseasonalized = sales_series - result.seasonal
+
+# Porównanie
+fig, axes = plt.subplots(2, 1, figsize=(14, 8), sharex=True)
+
+axes[0].plot(sales_series, label='Oryginalna sprzedaż', marker='o')
+axes[0].set_ylabel('Sprzedaż (PLN)')
+axes[0].set_title('Sprzedaż oryginalna')
+axes[0].legend()
+axes[0].grid(True, alpha=0.3)
+
+axes[1].plot(sales_deseasonalized, label='Sprzedaż odsezonowana',
+            color='green', marker='o')
+axes[1].plot(result.trend, label='Trend', color='red', linewidth=2)
+axes[1].set_ylabel('Sprzedaż (PLN)')
+axes[1].set_title('Sprzedaż odsezonowana i trend')
+axes[1].legend()
+axes[1].grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.show()
+
+# Teraz możemy lepiej zobaczyć rzeczywisty wzrost biznesu
+# niezależnie od efektów sezonowych</code></pre>
+        </section>
+
+        <section>
+          <h2>Przykład 2: Temperatura miasta</h2>
+          <pre><code class="python"># Symulacja temperatury (2 lata, dane dzienne)
+dates_daily = pd.date_range('2022-01-01', periods=730, freq='D')
+
+# Sezonowość roczna (ciepło latem, zimno zimą)
+day_of_year = dates_daily.dayofyear
+seasonality = 15 * np.sin(2 * np.pi * (day_of_year - 80) / 365.25)
+
+# Delikatny trend (globalne ocieplenie)
+trend = np.arange(730) * 0.005
+
+# Bazowa temperatura + szum
+base_temp = 10
+noise = np.random.randn(730) * 3
+
+temperature = base_temp + trend + seasonality + noise
+temp_series = pd.Series(temperature, index=dates_daily, name='Temperatura')
+
+# Wykres
+plt.figure(figsize=(14, 6))
+plt.plot(temp_series, alpha=0.7)
+plt.xlabel('Data')
+plt.ylabel('Temperatura (°C)')
+plt.title('Średnia dzienna temperatura')
+plt.grid(True, alpha=0.3)
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>Przykład 2: Dekompozycja temperatury</h2>
+          <pre><code class="python"># STL z roczną sezonowością (365 dni)
+stl_temp = STL(temp_series, seasonal=365, trend=731, robust=True)
+result_temp = stl_temp.fit()
+
+fig = result_temp.plot()
+fig.set_size_inches(14, 10)
+plt.suptitle('Dekompozycja temperatury', fontsize=16, y=1.00)
+plt.tight_layout()
+plt.show()
+
+# Analiza wzorca sezonowego (jeden rok)
+seasonal_year = result_temp.seasonal[:365]
+
+plt.figure(figsize=(14, 6))
+plt.plot(range(1, 366), seasonal_year.values)
+plt.xlabel('Dzień roku')
+plt.ylabel('Efekt sezonowy (°C)')
+plt.title('Roczny wzorzec sezonowy temperatury')
+plt.axhline(y=0, color='red', linestyle='--')
+plt.grid(True, alpha=0.3)
+
+# Oznaczenie pór roku
+plt.axvline(x=80, color='green', alpha=0.3, linestyle='--', label='Wiosna')
+plt.axvline(x=172, color='orange', alpha=0.3, linestyle='--', label='Lato')
+plt.axvline(x=266, color='brown', alpha=0.3, linestyle='--', label='Jesień')
+plt.axvline(x=355, color='blue', alpha=0.3, linestyle='--', label='Zima')
+plt.legend()
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>Przykład 3: Ruch na stronie internetowej</h2>
+          <pre><code class="python"># Dane tygodniowe (2 lata)
+dates_weekly = pd.date_range('2022-01-03', periods=104, freq='W')
+
+# Trend wzrostowy
+trend = 1000 + np.arange(104) * 50
+
+# Sezonowość (wzrost w Q4, spadek w Q3)
+quarter_seasonality = np.array([0, 0, -200, 300])
+seasonality = np.tile(quarter_seasonality, 26)
+
+# Efekt COVID (przykład nagłego zdarzenia)
+covid_effect = np.zeros(104)
+covid_effect[10:20] = 500  # wzrost w tygodniach 10-20
+
+# Szum
+noise = np.random.randn(104) * 100
+
+traffic = trend + seasonality + covid_effect + noise
+traffic_series = pd.Series(traffic, index=dates_weekly, name='Odwiedziny')
+
+# Dekompozycja
+from statsmodels.tsa.seasonal import seasonal_decompose
+decomp_traffic = seasonal_decompose(
+    traffic_series,
+    model='additive',
+    period=52,  # 52 tygodnie = rok
+    extrapolate_trend='freq'
+)
+
+fig = decomp_traffic.plot()
+fig.set_size_inches(14, 10)
+plt.tight_layout()
+plt.show()</code></pre>
+        </section>
+
+        <section>
+          <h2>Przykład 3: Wykrywanie anomalii</h2>
+          <pre><code class="python"># Anomalie w resztach
+residual = decomp_traffic.resid
+
+# Threshold dla anomalii (3 std)
+mean_resid = residual.mean()
+std_resid = residual.std()
+threshold = 3 * std_resid
+
+anomalies = residual[np.abs(residual - mean_resid) > threshold]
+
+print(f'Wykryte anomalie ({len(anomalies)}):')
+print(anomalies)
+
+# Wizualizacja
+fig, axes = plt.subplots(2, 1, figsize=(14, 10), sharex=True)
+
+axes[0].plot(traffic_series, label='Oryginalne dane', marker='o')
+axes[0].scatter(anomalies.index, traffic_series[anomalies.index],
+               color='red', s=200, label='Anomalie', zorder=5)
+axes[0].set_ylabel('Odwiedziny')
+axes[0].legend()
+axes[0].grid(True, alpha=0.3)
+
+axes[1].plot(residual, label='Reszty', alpha=0.7)
+axes[1].scatter(anomalies.index, anomalies.values,
+               color='red', s=200, label='Anomalie', zorder=5)
+axes[1].axhline(y=mean_resid + threshold, color='orange',
+               linestyle='--', label='Threshold (±3σ)')
+axes[1].axhline(y=mean_resid - threshold, color='orange', linestyle='--')
+axes[1].axhline(y=mean_resid, color='black', linestyle='-', linewidth=0.5)
+axes[1].set_ylabel('Reszty')
+axes[1].legend()
+axes[1].grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.show()</code></pre>
+        </section>
+
+        <section class="part-slide">
+          <h1>Część 9</h1>
+          <h2>Praktyczne zastosowania</h2>
+        </section>
+
+        <section>
+          <h2>Zastosowania dekompozycji (1/2)</h2>
+          <p><strong>1. Business Intelligence:</strong></p>
+          <ul>
+            <li>Analiza trendów sprzedaży</li>
+            <li>Planowanie zapasów z uwzględnieniem sezonowości</li>
+            <li>Prognozowanie popytu</li>
+            <li>Analiza skuteczności kampanii marketingowych</li>
+          </ul>
+          <p><strong>2. Finanse:</strong></p>
+          <ul>
+            <li>Analiza cen akcji i surowców</li>
+            <li>Identyfikacja cykli ekonomicznych</li>
+            <li>Hedging ryzyka sezonowego</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Zastosowania dekompozycji (2/2)</h2>
+          <p><strong>3. IoT i monitoring:</strong></p>
+          <ul>
+            <li>Wykrywanie anomalii w danych sensorycznych</li>
+            <li>Analiza zużycia energii</li>
+            <li>Predykcja awarii urządzeń</li>
+          </ul>
+          <p><strong>4. Inne dziedziny:</strong></p>
+          <ul>
+            <li>Epidemiologia - analiza zachorowań</li>
+            <li>Meteorologia - wzorce klimatyczne</li>
+            <li>E-commerce - analiza ruchu na stronie</li>
+            <li>Transport - optymalizacja rozkładów</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Preprocessing dla ML</h2>
+          <p>
+            Dekompozycja jako etap przygotowania danych dla modeli ML:
+          </p>
+          <pre><code class="python">from sklearn.ensemble import RandomForestRegressor
+from statsmodels.tsa.seasonal import STL
+
+# Dekompozycja
+stl = STL(series, seasonal=12, robust=True)
+result = stl.fit()
+
+# Feature engineering
+df = pd.DataFrame({
+    'original': series,
+    'trend': result.trend,
+    'seasonal': result.seasonal,
+    'residual': result.resid,
+    'deseasonalized': series - result.seasonal,
+    'detrended': series - result.trend
+})
+
+# Dodatkowe features
+df['month'] = df.index.month
+df['quarter'] = df.index.quarter
+df['year'] = df.index.year
+
+# Lag features
+df['lag_1'] = df['original'].shift(1)
+df['lag_12'] = df['original'].shift(12)
+
+print(df.head(15))</code></pre>
+        </section>
+
+        <section>
+          <h2>Porównanie z oryginalnym szeregiem</h2>
+          <pre><code class="python"># Model na danych oryginalnych vs odsezonowanych
+
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, r2_score
+
+# Przygotowanie danych
+df_clean = df.dropna()
+X = df_clean[['month', 'quarter', 'lag_1', 'lag_12']]
+y_original = df_clean['original']
+y_deseason = df_clean['deseasonalized']
+
+# Split
+X_train, X_test, y_orig_train, y_orig_test = train_test_split(
+    X, y_original, test_size=0.2, shuffle=False
+)
+_, _, y_des_train, y_des_test = train_test_split(
+    X, y_deseason, test_size=0.2, shuffle=False
+)
+
+# Model 1: na oryginalnych danych
+rf_orig = RandomForestRegressor(n_estimators=100, random_state=42)
+rf_orig.fit(X_train, y_orig_train)
+pred_orig = rf_orig.predict(X_test)
+
+# Model 2: na danych odsezonowanych
+rf_des = RandomForestRegressor(n_estimators=100, random_state=42)
+rf_des.fit(X_train, y_des_train)
+pred_des = rf_des.predict(X_test)
+
+print(f'RMSE (oryginalne): {np.sqrt(mean_squared_error(y_orig_test, pred_orig)):.2f}')
+print(f'RMSE (odsezonowane): {np.sqrt(mean_squared_error(y_des_test, pred_des)):.2f}')
+print(f'R² (oryginalne): {r2_score(y_orig_test, pred_orig):.4f}')
+print(f'R² (odsezonowane): {r2_score(y_des_test, pred_des):.4f}')</code></pre>
+        </section>
+
+        <section>
+          <h2>Rekonstrukcja prognozy</h2>
+          <pre><code class="python"># Po modelowaniu na danych odsezonowanych,
+# dodaj sezonowość z powrotem do prognozy
+
+# Prognoza modelu (na danych odsezonowanych)
+forecast_deseasonalized = pred_des
+
+# Pobierz odpowiedni wzorzec sezonowy dla prognozowanych okresów
+test_indices = X_test.index
+seasonal_component = result.seasonal[test_indices]
+
+# Rekonstrukcja pełnej prognozy
+forecast_final = forecast_deseasonalized + seasonal_component
+
+# Porównanie
+plt.figure(figsize=(14, 6))
+plt.plot(y_orig_test.index, y_orig_test.values,
+         label='Rzeczywiste', marker='o')
+plt.plot(y_orig_test.index, pred_orig,
+         label='Prognoza (model na oryginalnych)', marker='x')
+plt.plot(y_orig_test.index, forecast_final,
+         label='Prognoza (model na odsezonowanych + sezonowość)', marker='s')
+plt.xlabel('Data')
+plt.ylabel('Wartość')
+plt.title('Porównanie prognoz')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.show()
+
+print('\nMetryki końcowe:')
+print(f'RMSE (z rekonstrukcją): {np.sqrt(mean_squared_error(y_orig_test, forecast_final)):.2f}')
+print(f'R² (z rekonstrukcją): {r2_score(y_orig_test, forecast_final):.4f}')</code></pre>
+        </section>
+
+        <section>
+          <h2>Best practices (1/2)</h2>
+          <ul>
+            <li>
+              <strong>Zawsze wizualizuj dane</strong> przed dekompozycją
+            </li>
+            <li>
+              <strong>Sprawdź stacjonarność</strong> (test ADF, KPSS)
+            </li>
+            <li>
+              <strong>Wybierz odpowiedni model</strong> (addytywny vs
+              multiplikatywny)
+            </li>
+            <li>
+              <strong>Weryfikuj założenia</strong> poprzez analizę reszt
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Best practices (2/2)</h2>
+          <ul>
+            <li>
+              <strong>Użyj STL dla nieregularnych danych</strong> lub gdy
+              sezonowość się zmienia
+            </li>
+            <li>
+              <strong>Dokumentuj parametry</strong> (seasonal, trend) dla
+              powtarzalności
+            </li>
+            <li>
+              <strong>Uwzględnij outliery</strong> - użyj robust=True w STL
+            </li>
+            <li>
+              <strong>Waliduj na zbiorze testowym</strong> przed wdrożeniem
+            </li>
+            <li>
+              <strong>Porównuj różne metody</strong> - klasyczna vs STL
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Najczęstsze błędy (1/2)</h2>
+          <ul style="font-size: 0.85em;">
+            <li>
+              ❌ Niewłaściwy wybór okresu sezonowego
+              <br />✅ Użyj ACF, periodogramu lub wiedzy domenowej
+            </li>
+            <li>
+              ❌ Stosowanie modelu addytywnego gdy potrzebny multiplikatywny
+              <br />✅ Sprawdź czy amplituda sezonowości rośnie z trendem
+            </li>
+            <li>
+              ❌ Ignorowanie wartości odstających
+              <br />✅ Użyj STL z robust=True lub wcześniej usuń outliery
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Najczęstsze błędy (2/2)</h2>
+          <ul style="font-size: 0.85em;">
+            <li>
+              ❌ Zbyt krótkie szeregi czasowe
+              <br />✅ Minimum 2-3 pełne cykle sezonowe
+            </li>
+            <li>
+              ❌ Brak weryfikacji reszt
+              <br />✅ Testuj normalność, autokorelację, homoskedastyczność
+            </li>
+            <li>
+              ❌ Nieodpowiednie parametry STL
+              <br />✅ Eksperymentuj z seasonal i trend
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h1>Podsumowanie</h1>
+        </section>
+
+        <section>
+          <h2>Kluczowe wnioski</h2>
+          <ul>
+            <li>
+              <strong>Dekompozycja</strong> rozdziela szereg na trend,
+              sezonowość i reszty
+            </li>
+            <li>
+              <strong>Wykrywanie trendu:</strong> Mann-Kendall, regresja,
+              średnie kroczące, filtry
+            </li>
+            <li>
+              <strong>Wykrywanie sezonowości:</strong> ACF, periodogram, FFT,
+              wykresy sezonowe
+            </li>
+            <li>
+              <strong>Metody dekompozycji:</strong> klasyczna (prosta ale
+              ograniczona) vs STL (elastyczna i odporna)
+            </li>
+            <li>
+              <strong>Modele:</strong> addytywny (stała amplituda) vs
+              multiplikatywny (rosnąca amplituda)
+            </li>
+            <li>
+              <strong>Zastosowania:</strong> prognozowanie, wykrywanie
+              anomalii, preprocessing dla ML
+            </li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Porównanie metod</h2>
+          <table>
+            <tr>
+              <th>Metoda</th>
+              <th>Zalety</th>
+              <th>Wady</th>
+            </tr>
+            <tr>
+              <td>Klasyczna</td>
+              <td>Prosta, szybka</td>
+              <td>Brak wartości na końcach, wrażliwa na outliery</td>
+            </tr>
+            <tr>
+              <td>STL</td>
+              <td>Elastyczna, odporna, zmienna sezonowość</td>
+              <td>Tylko addytywna, wolniejsza</td>
+            </tr>
+            <tr>
+              <td>X-13-ARIMA</td>
+              <td>Standard w ekonomii, zaawansowana</td>
+              <td>Skomplikowana, wymaga seasonal</td>
+            </tr>
+          </table>
+        </section>
+
+        <section>
+          <h2>Kiedy stosować którą metodę?</h2>
+          <table style="font-size: 0.75em;">
+            <tr>
+              <th>Sytuacja</th>
+              <th>Metoda</th>
+            </tr>
+            <tr>
+              <td>Szybka analiza eksploracyjna</td>
+              <td>Klasyczna (seasonal_decompose)</td>
+            </tr>
+            <tr>
+              <td>Zmienna sezonowość w czasie</td>
+              <td>STL</td>
+            </tr>
+            <tr>
+              <td>Obecność outlierów</td>
+              <td>STL z robust=True</td>
+            </tr>
+            <tr>
+              <td>Model multiplikatywny</td>
+              <td>Klasyczna 'multiplicative' lub STL na log(data)</td>
+            </tr>
+            <tr>
+              <td>Dane ekonomiczne oficjalne</td>
+              <td>X-13-ARIMA-SEATS</td>
+            </tr>
+            <tr>
+              <td>Bardzo długie szeregi</td>
+              <td>STL (wydajność)</td>
+            </tr>
+          </table>
+        </section>
+
+        <section>
+          <h2>Biblioteki Python</h2>
+          <p><strong>statsmodels:</strong></p>
+          <pre style="font-size: 0.6em;"><code class="python">from statsmodels.tsa.seasonal import seasonal_decompose, STL</code></pre>
+          <p><strong>scipy:</strong> testy statystyczne, FFT, filtry</p>
+          <pre style="font-size: 0.6em;"><code class="python">from scipy import signal, stats
+from scipy.fft import fft, fftfreq</code></pre>
+          <p><strong>pymannkendall:</strong> test Manna-Kendalla</p>
+          <pre style="font-size: 0.6em;"><code class="python">import pymannkendall as mk</code></pre>
+          <p><strong>pandas:</strong> manipulacja szeregami czasowymi</p>
+          <pre style="font-size: 0.6em;"><code class="python">series.rolling(), series.resample(), series.diff()</code></pre>
+        </section>
+
+        <section>
+          <h2>Kompletny workflow</h2>
+          <pre class="compact"><code class="python"># 1. Wczytanie i eksploracja
+series = pd.read_csv('data.csv', index_col=0, parse_dates=True)
+series.plot(figsize=(14, 6))
+
+# 2. Wykrycie trendu i sezonowości
+from pymannkendall import original_test
+mk_result = original_test(series)
+print(f'Trend: {mk_result.trend}')
+
+from statsmodels.graphics.tsaplots import plot_acf
+plot_acf(series, lags=40)
+
+# 3. Wybór modelu (addytywny vs multiplikatywny)
+# Wizualna inspekcja lub porównanie wariancji reszt
+
+# 4. Dekompozycja
+from statsmodels.tsa.seasonal import STL
+stl = STL(series, seasonal=13, robust=True)
+result = stl.fit()
+
+# 5. Wizualizacja
+result.plot()
+
+# 6. Analiza reszt
+residual = result.resid.dropna()
+from scipy.stats import shapiro
+stat, p = shapiro(residual)
+print(f'Normalność reszt: p={p:.4f}')
+
+# 7. Zastosowanie (np. odsezonowanie)
+series_adjusted = series - result.seasonal</code></pre>
+        </section>
+
+        <section>
+          <h2>Dalsze zasoby (1/2)</h2>
+          <p><strong>Dokumentacja:</strong></p>
+          <ul style="font-size: 0.8em;">
+            <li>statsmodels: www.statsmodels.org/stable/tsa.html</li>
+            <li>scipy.signal: docs.scipy.org/doc/scipy/reference/signal.html</li>
+            <li>pandas time series: pandas.pydata.org/docs/user_guide/timeseries.html</li>
+          </ul>
+          <p><strong>Książki:</strong></p>
+          <ul style="font-size: 0.8em;">
+            <li>"Forecasting: Principles and Practice" - Hyndman & Athanasopoulos</li>
+            <li>"Time Series Analysis and Its Applications" - Shumway & Stoffer</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Dalsze zasoby (2/2)</h2>
+          <p><strong>Więcej książek:</strong></p>
+          <ul style="font-size: 0.8em;">
+            <li>"Practical Time Series Analysis" - Nielsen</li>
+            <li>"Introduction to Time Series and Forecasting" - Brockwell & Davis</li>
+          </ul>
+          <p><strong>Kursy online:</strong></p>
+          <ul style="font-size: 0.8em;">
+            <li>Coursera: Time Series Analysis</li>
+            <li>DataCamp: Time Series with Python</li>
+            <li>Kaggle Learn: Time Series</li>
+          </ul>
+        </section>
+
+        <section class="title-slide">
+          <h1>Dziękuję za uwagę!</h1>
+          <h2>Pytania?</h2>
+          <p style="margin-top: 2em; font-size: 0.8em;">
+            Prezentacja: Dekompozycja Szeregów Czasowych w Python
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <!-- Reveal.js Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/dist/reveal.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/notes/notes.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/markdown/markdown.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/highlight/highlight.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/math/math.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/search/search.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reveal.js@4.5.0/plugin/zoom/zoom.js"></script>
+
+    <script>
+      // Inicjalizacja Reveal.js
+      Reveal.initialize({
+        hash: true,
+        slideNumber: true,
+        transition: "slide",
+        transitionSpeed: "default",
+        backgroundTransition: "fade",
+
+        // Włącz wtyczki
+        plugins: [
+          RevealMarkdown,
+          RevealHighlight,
+          RevealNotes,
+          RevealMath.KaTeX,
+          RevealSearch,
+          RevealZoom,
+        ],
+
+        // Konfiguracja highlight.js
+        highlight: {
+          highlightOnLoad: true,
+        },
+
+        // Responsywność
+        width: 960,
+        height: 700,
+        margin: 0.04,
+        minScale: 0.2,
+        maxScale: 2.0,
+
+        // Kontrolki
+        controls: true,
+        progress: true,
+        center: true,
+        touch: true,
+        loop: false,
+        rtl: false,
+
+        // Klawisze
+        keyboard: true,
+        overview: true,
+
+        // Autoplay (wyłączone)
+        autoSlide: 0,
+        autoSlideStoppable: true,
+
+        // Mouse wheel
+        mouseWheel: false,
+
+        // Preload
+        preloadIframes: null,
+
+        // PDF export
+        pdfMaxPagesPerSlide: 1,
+        pdfSeparateFragments: false,
+      });
+
+      // Dodatkowe skróty klawiszowe
+      document.addEventListener("keydown", function (event) {
+        // 'f' - fullscreen
+        if (event.key === "f") {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        }
+
+        // 's' - speaker notes (jeśli są)
+        if (event.key === "s") {
+          Reveal.configure({ showNotes: true });
+        }
+
+        // 'o' lub ESC - overview mode
+        if (event.key === "o" || event.key === "Escape") {
+          Reveal.toggleOverview();
+        }
+      });
+
+      // Informacje o nawigacji przy pierwszym slajdzie
+      Reveal.on("ready", (event) => {
+        console.log(
+          "%c Prezentacja gotowa! ",
+          "background: #3498db; color: white; padding: 5px 10px; border-radius: 3px;"
+        );
+        console.log("Nawigacja:");
+        console.log("  → lub Spacja: następny slajd");
+        console.log("  ← : poprzedni slajd");
+        console.log("  f: pełny ekran");
+        console.log("  o lub ESC: tryb przeglądu (overview)");
+        console.log("  s: notatki prelegenta");
+        console.log("  ?: pomoc");
+      });
+    </script>
+  </body>
+</html>
